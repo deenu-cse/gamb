@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="leather" cx=".36" cy=".3" r=".82">
+      <stop offset="0" stop-color="#ff7a68"/>
+      <stop offset=".42" stop-color="#dc1730"/>
+      <stop offset="1" stop-color="#5e0212"/>
+    </radialGradient>
+    <radialGradient id="shine" cx=".32" cy=".24" r=".26">
+      <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="round"><circle cx="60" cy="60" r="54"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="54" fill="url(#leather)"/>
+  <g clip-path="url(#round)" fill="none" transform="rotate(-26 60 60)">
+    <path d="M47 2C31 40 31 80 47 118" stroke="#7a0a1b" stroke-width="9"/>
+    <path d="M43 2C27 40 27 80 43 118" stroke="#ffe8c7" stroke-width="2.6" stroke-dasharray="6 4"/>
+    <path d="M51 2C35 40 35 80 51 118" stroke="#ffe8c7" stroke-width="2.6" stroke-dasharray="6 4"/>
+  </g>
+  <circle cx="60" cy="60" r="54" fill="url(#shine)"/>
+</svg>

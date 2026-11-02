@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 240">
+  <defs>
+    <linearGradient id="willow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e4b567"/>
+      <stop offset=".5" stop-color="#fff0cf"/>
+      <stop offset="1" stop-color="#c88e3e"/>
+    </linearGradient>
+    <linearGradient id="grip" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a0fa8"/>
+      <stop offset=".5" stop-color="#9a4dff"/>
+      <stop offset="1" stop-color="#34087c"/>
+    </linearGradient>
+  </defs>
+  <path d="M33 4h14v84H33z" fill="url(#grip)"/>
+  <path d="M33 16h14M33 30h14M33 44h14M33 58h14M33 72h14" stroke="#ffc21a" stroke-width="3" opacity=".8"/>
+  <path d="M34 82h12l18 22c3 4 4 7 4 12v104c0 9-7 16-16 16H28c-9 0-16-7-16-16V116c0-5 1-8 4-12z" fill="url(#willow)"/>
+  <path d="M12 150h56v30H12z" fill="#ffc21a"/>
+  <path d="M12 158h56v14H12z" fill="#e0263f"/>
+  <path d="M40 92v138" stroke="#b77e33" stroke-width="2" opacity=".5"/>
+</svg>

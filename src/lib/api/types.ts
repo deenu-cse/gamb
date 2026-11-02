@@ -1,0 +1,383 @@
+/**
+ * Response shapes from gambknd (mirrors the backend's *.views.ts). Amounts are integer minor
+ * units (1 token = 100); odds are decimal ×100 (185 = 1.85); probabilities are basis points.
+ */
+
+export type Role = "user" | "admin" | "superadmin";
+export type OddsFormat = "decimal" | "fractional" | "american";
+export type Theme = "dark" | "light" | "system";
+
+export interface ResponsiblePlay {
+  dailyStakeLimit: number | null;
+  dailyLossLimit: number | null;
+  sessionReminderMinutes: number | null;
+  cooldownUntil: string | null;
+  selfExcludedUntil: string | null;
+  pendingIncrease: { dailyStakeLimit?: number | null; dailyLossLimit?: number | null; effectiveAt: string } | null;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  avatar: string | null;
+  role: Role;
+  status: "active" | "suspended" | "self_excluded";
+  emailVerified: boolean;
+  hasPassword: boolean;
+  googleLinked: boolean;
+  totpEnabled: boolean;
+  preferences: { oddsFormat: OddsFormat; acceptBetterOdds: boolean; theme: Theme };
+  responsiblePlay: ResponsiblePlay;
+  lastLoginAt: string | null;
+  createdAt: string;
+}
+
+export interface SessionInfo {
+  id: string;
+  realm: "user" | "admin";
+  ip: string | null;
+  userAgent: string | null;
+  createdAt: string;
+  lastUsedAt: string;
+  current: boolean;
+}
+
+export interface Wallet {
+  unitsPerToken: number;
+  balance: number;
+  locked: number;
+  available: number;
+  lifetimeStaked: number;
+  lifetimeWon: number;
+  lifetimeBonuses: number;
+  netPnl: number;
+  dailyBonus: { amount: number; available: boolean; nextAvailableAt: string | null };
+  updatedAt: string;
+}
+
+export type LedgerType =
+  | "ADMIN_CREDIT" | "ADMIN_DEBIT" | "WELCOME_BONUS" | "DAILY_BONUS" | "BET_STAKE" | "BET_REFUND"
+  | "BET_STAKE_CAPTURE" | "BET_PAYOUT" | "CASHOUT" | "BET_RESETTLE_REVERSAL";
+
+export interface Transaction {
+  id: string;
+  txnId: string;
+  type: LedgerType;
+  bucket: "available" | "locked";
+  direction: "debit" | "credit";
+  amount: number;
+  signedAmount: number;
+  balanceAfter: number | null;
+  refType: string | null;
+  refId: string | null;
+  createdAt: string;
+}
+
+export type MatchStatus = "UPCOMING" | "TOSS" | "LIVE" | "INNINGS_BREAK" | "RAIN_DELAY" | "COMPLETED" | "ABANDONED" | "NO_RESULT";
+export type MatchFormat = "T10" | "T20" | "ODI" | "TEST";
+
+export interface TeamRef {
+  key: string;
+  name: string;
+  shortName: string;
+  logoUrl: string | null;
+}
+
+export interface InningsBrief {
+  number: number;
+  teamKey: string;
+  runs: number;
+  wickets: number;
+  balls: number;
+  overs: string;
+  isComplete: boolean;
+  target: number | null;
+}
+
+export interface MatchResult {
+  type: "WIN" | "TIE" | "DRAW" | "NO_RESULT" | "ABANDONED";
+  winnerKey: string | null;
+  margin: { value: number; unit: "RUNS" | "WICKETS" } | null;
+  method: "DLS" | null;
+  superOver: boolean;
+  confident: boolean;
+}
+
+export interface MatchSummary {
+  id: string;
+  source: "live" | "replay";
+  title: string;
+  matchLabel: string | null;
+  series: { id: string | null; name: string | null };
+  format: MatchFormat;
+  teams: TeamRef[];
+  venue: { name: string; city: string | null } | null;
+  startTime: string;
+  startTimeConfirmed: boolean;
+  status: MatchStatus;
+  statusText: string;
+  score: InningsBrief[];
+  result: MatchResult | null;
+  bettingEnabled: boolean;
+  featured: boolean;
+  stale: boolean;
+  lastSyncedAt: string;
+}
+
+export interface CreaseBatter { id: string; name: string; runs: number; balls: number; fours: number; sixes: number }
+export interface CreaseBowler { id: string; name: string; balls: number; runs: number; wickets: number; maidens: number }
+
+export interface CurrentState {
+  inningsNumber: number;
+  battingTeamKey: string;
+  bowlingTeamKey: string;
+  runs: number;
+  wickets: number;
+  balls: number;
+  runRate100: number;
+  target: number | null;
+  runsNeeded: number | null;
+  ballsRemaining: number | null;
+  requiredRunRate100: number | null;
+  striker: CreaseBatter | null;
+  nonStriker: CreaseBatter | null;
+  bowler: CreaseBowler | null;
+  partnership: { runs: number; balls: number };
+  lastSixBalls: string[];
+  currentOverRuns: number;
+  winProbabilityBps: number | null;
+}
+
+export interface MatchLive extends MatchSummary {
+  scheduledOvers: number | null;
+  toss: { winnerKey: string; decision: "BAT" | "BOWL" } | null;
+  currentState: CurrentState | null;
+  capabilities: { ballByBall: boolean; scorecard: boolean; toss: boolean; squads: boolean; playerStats: boolean };
+}
+
+export interface BatterLine { playerId: string; name: string; runs: number; balls: number; fours: number; sixes: number; dismissal: string | null; isOut: boolean }
+export interface BowlerLine { playerId: string; name: string; balls: number; maidens: number; runs: number; wickets: number; wides: number; noBalls: number }
+
+export interface Innings {
+  number: number;
+  battingTeamKey: string;
+  bowlingTeamKey: string;
+  runs: number;
+  wickets: number;
+  balls: number;
+  isComplete: boolean;
+  target: number | null;
+  allottedBalls: number | null;
+  extras: { wides: number; noBalls: number; byes: number; legByes: number; penalty: number; total: number } | null;
+  batting: BatterLine[];
+  bowling: BowlerLine[];
+  fallOfWickets: Array<{ wicket: number; runs: number; balls: number; playerId: string | null; playerName: string | null }>;
+}
+
+export interface Scorecard {
+  teams: TeamRef[];
+  toss: MatchLive["toss"];
+  result: MatchResult | null;
+  innings: Innings[];
+}
+
+export interface Ball {
+  id: string;
+  innings: number;
+  over: number;
+  ballInOver: number;
+  seq: number;
+  label: string;
+  batter: { id: string; name: string };
+  bowler: { id: string; name: string };
+  runsBat: number;
+  totalRuns: number;
+  extras: { wides: number; noBalls: number; byes: number; legByes: number; penalty: number };
+  isLegal: boolean;
+  isBoundary: boolean;
+  wicket: { kind: string; playerOutId: string; playerOutName: string; fielderName: string | null } | null;
+  commentary: string;
+  scoreAfter: { runs: number; wickets: number; balls: number };
+  occurredAt: string;
+}
+
+export interface OversSeries {
+  innings: number;
+  teamKey: string;
+  overs: Array<{ over: number; runs: number; wickets: number; cumulative: number }>;
+}
+
+export interface SquadPlayer {
+  playerId: string;
+  name: string;
+  role: string;
+  battingStyle: "RHB" | "LHB" | null;
+  bowlingStyle: string | null;
+  bowlingType: "PACE" | "SPIN" | null;
+  country: string | null;
+  imageUrl: string | null;
+}
+
+export type MarketStatus = "PENDING" | "OPEN" | "SUSPENDED" | "CLOSED" | "SETTLED" | "VOID";
+export type MarketGroup = "MAIN" | "INNINGS" | "SESSIONS" | "OVER" | "WICKETS" | "PLAYERS" | "SPECIALS";
+
+export interface Selection {
+  id: string;
+  name: string;
+  odds: number;
+  status: "ACTIVE" | "REMOVED" | "WINNER" | "LOSER" | "VOID" | "DEAD_HEAT";
+  teamKey: string | null;
+  playerId: string | null;
+}
+
+export interface Market {
+  id: string;
+  matchId: string;
+  type: string;
+  key: string;
+  group: MarketGroup;
+  name: string;
+  status: MarketStatus;
+  suspendReason: string | null;
+  inPlay: boolean;
+  line: string | null;
+  lineX10: number | null;
+  selections: Selection[];
+  betDelayMs: number;
+  minStake: number;
+  maxStake: number;
+  sortOrder: number;
+  result: { winningSelectionIds: string[]; isVoid: boolean; settledValue: number | null } | null;
+  version: number;
+  updatedAt: string;
+}
+
+export type BetStatus = "PENDING_DELAY" | "ACCEPTED" | "REJECTED" | "WON" | "LOST" | "VOID" | "CASHED_OUT";
+
+export interface Bet {
+  id: string;
+  kind: "SINGLE" | "ACCA";
+  status: BetStatus;
+  stake: number;
+  odds: number;
+  potentialReturn: number;
+  payout: number;
+  legs: Array<{
+    matchId: string;
+    marketId: string;
+    selectionId: string;
+    matchTitle: string;
+    marketType: string;
+    marketName: string;
+    selectionName: string;
+    line: string | null;
+    odds: number;
+    requestedOdds: number;
+    inPlay: boolean;
+    result: "PENDING" | "WON" | "LOST" | "VOID" | "DEAD_HEAT";
+  }>;
+  placedAt: string;
+  acceptAt: string | null;
+  acceptedAt: string | null;
+  settledAt: string | null;
+  rejectReason: string | null;
+  voidReason: string | null;
+  cashout: { amount: number; at: string } | null;
+}
+
+export interface CashoutQuote {
+  betId: string;
+  amount: number;
+  stake: number;
+  placedOdds: number;
+  currentOdds: number;
+  expiresAt: string;
+  quoteToken: string;
+}
+
+export interface Notification {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  data: Record<string, unknown> | null;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface LeaderboardRow {
+  rank: number;
+  userId: string;
+  name: string;
+  avatar: string | null;
+  netProfit: number;
+  staked: number;
+  bets: number;
+  roiBps: number;
+}
+
+export interface PlayerProfile {
+  id: string;
+  source: "live" | "replay";
+  name: string;
+  role: string;
+  battingStyle: "RHB" | "LHB" | null;
+  bowlingStyle: string | null;
+  bowlingType: "PACE" | "SPIN" | null;
+  country: string | null;
+  imageUrl: string | null;
+  teamKeys: string[];
+  stats: {
+    batting: Partial<Record<"TEST" | "ODI" | "T20", { matches: number; innings: number; runs: number; ballsFaced: number; highScore: number; highScoreNotOut: boolean; average100: number; strikeRate100: number; fours: number; sixes: number; fifties: number; hundreds: number }>>;
+    bowling: Partial<Record<"TEST" | "ODI" | "T20", { matches: number; innings: number; balls: number; runs: number; wickets: number; average100: number; economy100: number; strikeRate100: number; bestInnings: { wickets: number; runs: number } | null }>>;
+  } | null;
+}
+
+export interface TeamSearchHit {
+  key: string;
+  name: string;
+  shortName: string;
+  logoUrl: string | null;
+  flagUrl: string | null;
+}
+
+export interface TeamCompare {
+  a: CompareSide;
+  b: CompareSide;
+  headToHead: { played: number; aWins: number; bWins: number; other: number; matches: CompareMatch[] };
+  venue: string | null;
+}
+export interface CompareMatch { matchId: string; title: string; date: string; opponent: string; outcome: "W" | "L" | "T" | "NR"; venue: string | null }
+export interface CompareSide {
+  key: string;
+  name: string;
+  logoUrl: string | null;
+  recentForm: Array<"W" | "L" | "T" | "NR">;
+  recentMatches: CompareMatch[];
+  batting: { inningsPlayed: number; averageScore: number | null; highest: number | null };
+  venueRecord: { played: number; won: number } | null;
+}
+
+export interface PlayerCompare {
+  format: "T20" | "ODI" | "TEST";
+  a: PlayerCompareSide;
+  b: PlayerCompareSide;
+}
+export interface PlayerCompareSide {
+  player: PlayerProfile;
+  radar: Record<"battingAverage" | "strikeRate" | "boundaryRate" | "economy" | "wicketsPerMatch" | "bowlingStrikeRate", number>;
+}
+
+export interface PlatformStatus {
+  maintenance: { enabled: boolean; message: string };
+  providerMode: "live" | "replay";
+  unitsPerToken: number;
+  serverTime: string;
+}
+
+export interface ApiMeta {
+  requestId?: string;
+  nextCursor?: string | null;
+  [key: string]: unknown;
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 160">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffb300"/>
+      <stop offset=".3" stop-color="#fff3a6"/>
+      <stop offset=".62" stop-color="#ffc21a"/>
+      <stop offset="1" stop-color="#d97800"/>
+    </linearGradient>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd24a"/>
+      <stop offset="1" stop-color="#b86200"/>
+    </linearGradient>
+    <linearGradient id="plinth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6a2bd9"/>
+      <stop offset="1" stop-color="#2d0b73"/>
+    </linearGradient>
+  </defs>
+  <path d="M34 24H12c0 30 12 46 32 50" fill="none" stroke="url(#deep)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M106 24h22c0 30-12 46-32 50" fill="none" stroke="url(#deep)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M32 12h76v34c0 28-16 48-38 48S32 74 32 46z" fill="url(#gold)"/>
+  <path d="M32 12h76v9H32z" fill="#fff7c9"/>
+  <path d="M70 32l6 12.4 13.6 1.9-9.9 9.6 2.4 13.5L70 63l-12.1 6.4 2.4-13.5-9.9-9.6L64 44.4z" fill="#fff" opacity=".92"/>
+  <path d="M60 94h20v18H60z" fill="url(#deep)"/>
+  <path d="M46 112h48l5 12H41z" fill="url(#gold)"/>
+  <rect x="32" y="124" width="76" height="26" rx="5" fill="url(#plinth)"/>
+  <rect x="50" y="131" width="40" height="11" rx="3" fill="#ffc21a"/>
+</svg>

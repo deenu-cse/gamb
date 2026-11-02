@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 170">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e8b86a"/>
+      <stop offset=".45" stop-color="#fff0cc"/>
+      <stop offset="1" stop-color="#c98a3a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd84a" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffd84a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="70" cy="34" r="46" fill="url(#glow)"/>
+  <g>
+    <rect x="26" y="34" width="16" height="132" rx="6" fill="url(#wood)"/>
+    <rect x="62" y="34" width="16" height="132" rx="6" fill="url(#wood)"/>
+    <rect x="98" y="34" width="16" height="132" rx="6" fill="url(#wood)"/>
+    <path d="M26 58h16v9H26zM62 58h16v9H62zM98 58h16v9H98z" fill="#e0263f"/>
+    <path d="M26 72h16v5H26zM62 72h16v5H62zM98 72h16v5H98z" fill="#5a0fb3"/>
+  </g>
+  <rect x="22" y="22" width="48" height="10" rx="5" fill="url(#wood)" transform="rotate(-9 46 27)"/>
+  <rect x="72" y="16" width="48" height="10" rx="5" fill="url(#wood)" transform="rotate(14 96 21)"/>
+</svg>

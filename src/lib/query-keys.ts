@@ -1,0 +1,20 @@
+/** One place for every TanStack Query key, so socket handlers and mutations patch the same caches. */
+export const qk = {
+  me: ["me"] as const,
+  status: ["status"] as const,
+  wallet: ["wallet"] as const,
+  transactions: (type: string) => ["transactions", type] as const,
+  matches: (bucket: string) => ["matches", bucket] as const,
+  match: (id: string) => ["match", id] as const,
+  markets: (matchId: string) => ["markets", matchId] as const,
+  featured: ["featured"] as const,
+  scorecard: (id: string) => ["scorecard", id] as const,
+  commentary: (id: string) => ["commentary", id] as const,
+  overs: (id: string) => ["overs", id] as const,
+  squads: (id: string) => ["squads", id] as const,
+  bets: (status: string) => ["bets", status] as const,
+  betsAll: ["bets"] as const,
+  notifications: ["notifications"] as const,
+  leaderboard: (period: string, metric: string) => ["leaderboard", period, metric] as const,
+  sessions: ["sessions"] as const,
+};
