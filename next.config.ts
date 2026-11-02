@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+const api = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000").replace(/\/$/, "");
 
 /**
  * Gamb is a live, per-user app: data is fetched in the browser (TanStack Query) and pushed over
@@ -24,6 +24,14 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
     ],
   },
+  async rewrites() {
+    if (process.env.NEXT_PUBLIC_API_PROXY !== "1") return [];
+    // Socket.IO's path gets its trailing slash back here, because Next would redirect a request that had one.
+    return [
+      { source: "/api/:path*", destination: `${api}/api/:path*` },
+      { source: "/socket.io", destination: `${api}/socket.io/` },
+    ];
+  },
   async headers() {
     const connect = [api, api.replace(/^http/, "ws"), "https://accounts.google.com"].join(" ");
     return [
@@ -33,6 +41,7 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           {
             key: "Content-Security-Policy",

@@ -1,6 +1,7 @@
 "use client";
 
 import { io, type ManagerOptions, type Socket, type SocketOptions } from "socket.io-client";
+import { API_PROXY } from "@/lib/api/client";
 import { useConnection } from "@/stores/connection";
 
 const SOCKET_URL = (process.env.NEXT_PUBLIC_SOCKET_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000").replace(/\/$/, "");
@@ -13,6 +14,15 @@ const common: Partial<ManagerOptions & SocketOptions> = {
   reconnectionDelayMax: 8000,
   autoConnect: false,
 };
+
+/**
+ * In proxy mode the login cookies belong to this site, so the signed-in socket has to reach the API
+ * through it too. Rewrites can't carry WebSockets, so it polls. The public /live socket needs no
+ * cookie and stays a direct WebSocket.
+ */
+const signedIn: { base: string; options: Partial<ManagerOptions & SocketOptions> } = API_PROXY
+  ? { base: "", options: { ...common, transports: ["polling"], addTrailingSlash: false } }
+  : { base: SOCKET_URL, options: common };
 
 let live: Socket | null = null;
 let user: Socket | null = null;
@@ -60,7 +70,7 @@ export function subscribeRooms(names: string[]): () => void {
 /** Authenticated namespace: wallet, bets, notifications for the logged-in user. */
 export function connectUserSocket(): Socket {
   if (user) return user;
-  user = io(`${SOCKET_URL}/user`, common);
+  user = io(`${signedIn.base}/user`, signedIn.options);
   const status = useConnection.getState().set;
   user.on("connect", () => status({ user: "connected" }));
   user.on("disconnect", () => status({ user: "reconnecting" }));
