@@ -27,7 +27,8 @@ export interface User {
   hasPassword: boolean;
   googleLinked: boolean;
   totpEnabled: boolean;
-  preferences: { oddsFormat: OddsFormat; acceptBetterOdds: boolean; theme: Theme };
+  /** stakePresets: ten quick stakes in minor units, defaults until the user saves their own. */
+  preferences: { oddsFormat: OddsFormat; acceptBetterOdds: boolean; theme: Theme; stakePresets: number[] };
   responsiblePlay: ResponsiblePlay;
   lastLoginAt: string | null;
   createdAt: string;
@@ -226,6 +227,8 @@ export interface Selection {
   id: string;
   name: string;
   odds: number;
+  /** Price to lay at; null when the selection can only be backed. */
+  layOdds: number | null;
   status: "ACTIVE" | "REMOVED" | "WINNER" | "LOSER" | "VOID" | "DEAD_HEAT";
   teamKey: string | null;
   playerId: string | null;
@@ -258,8 +261,12 @@ export type BetStatus = "PENDING_DELAY" | "ACCEPTED" | "REJECTED" | "WON" | "LOS
 export interface Bet {
   id: string;
   kind: "SINGLE" | "ACCA";
+  side: "BACK" | "LAY";
   status: BetStatus;
+  /** For a lay, the backer's stake: what the user wins if the selection loses. */
   stake: number;
+  /** Tokens locked while open: the stake for a back, the backer's winnings for a lay. */
+  liability: number;
   odds: number;
   potentialReturn: number;
   payout: number;
@@ -367,6 +374,16 @@ export interface PlayerCompare {
 export interface PlayerCompareSide {
   player: PlayerProfile;
   radar: Record<"battingAverage" | "strikeRate" | "boundaryRate" | "economy" | "wicketsPerMatch" | "bowlingStrikeRate", number>;
+}
+
+export interface PnlMatch {
+  /** null for combo bets, which span matches. */
+  matchId: string | null;
+  matchTitle: string;
+  pnl: number;
+  bets: number;
+  lastSettledAt: string;
+  markets: Array<{ marketName: string; marketType: string; pnl: number; bets: number }>;
 }
 
 export interface PlatformStatus {

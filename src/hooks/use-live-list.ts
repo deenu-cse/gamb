@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import type { Market, MatchLive, MatchSummary } from "@/lib/api/types";
 import { qk } from "@/lib/query-keys";
 import { liveSocket, subscribeRooms } from "@/lib/socket";
-import { useBetSlip } from "@/stores/betslip";
+import { useSlip } from "@/stores/slip";
 
 /** Keeps the home page lists live: scores on tiles and prices on featured markets. */
 export function useLiveList(matchIds: string[]): void {
@@ -21,7 +21,7 @@ export function useLiveList(matchIds: string[]): void {
     };
     const onMarket = (m: Market) => {
       qc.setQueryData<Array<{ match: MatchSummary; market: Market }>>(qk.featured, (list) => list?.map((f) => (f.market.id === m.id && f.market.version <= m.version ? { ...f, market: m } : f)));
-      useBetSlip.getState().syncMarket(m);
+      useSlip.getState().syncMarket(m);
     };
     const onStatus = () => {
       void qc.invalidateQueries({ queryKey: ["matches"] });

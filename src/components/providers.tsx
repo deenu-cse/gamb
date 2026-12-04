@@ -11,7 +11,6 @@ import { useUserRealtime } from "@/hooks/use-user-realtime";
 import { ApiError, onSessionLost } from "@/lib/api/client";
 import { qk } from "@/lib/query-keys";
 import { isProtected } from "@/lib/routes";
-import { useBetSlip } from "@/stores/betslip";
 import { applyTheme } from "./theme-script";
 import { SessionReminder } from "./session-reminder";
 
@@ -54,9 +53,6 @@ function SessionEffects() {
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(getQueryClient);
   useEffect(() => onSessionLost(() => client.setQueryData(qk.me, null)), [client]);
-  useEffect(() => {
-    void useBetSlip.persist.rehydrate();
-  }, []);
   return (
     <QueryClientProvider client={client}>
       <TooltipProvider delayDuration={200}>

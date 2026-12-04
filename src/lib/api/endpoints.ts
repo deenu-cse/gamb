@@ -2,7 +2,7 @@ import { api } from "./client";
 import type {
   Ball, Bet, CashoutQuote, LeaderboardRow, Market, MatchLive, MatchSummary, Notification, OversSeries,
   PlatformStatus, PlayerCompare, PlayerProfile, Scorecard, SessionInfo, SquadPlayer, TeamCompare, TeamSearchHit,
-  Transaction, User, Wallet, ResponsiblePlay, OddsFormat, Theme,
+  Transaction, User, Wallet, ResponsiblePlay, OddsFormat, Theme, PnlMatch,
 } from "./types";
 
 const data = async <T>(p: Promise<{ data: T }>): Promise<T> => (await p).data;
@@ -22,7 +22,7 @@ export const authApi = {
 
 export const usersApi = {
   update: (body: { name?: string; avatar?: string | null }) => data(api.patch<User>("/api/users/me", body)),
-  preferences: (body: Partial<{ oddsFormat: OddsFormat; acceptBetterOdds: boolean; theme: Theme }>) => data(api.patch<User>("/api/users/me/preferences", body)),
+  preferences: (body: Partial<{ oddsFormat: OddsFormat; acceptBetterOdds: boolean; theme: Theme; stakePresets: number[] }>) => data(api.patch<User>("/api/users/me/preferences", body)),
   responsiblePlay: (body: Pick<ResponsiblePlay, "dailyStakeLimit" | "dailyLossLimit" | "sessionReminderMinutes">) => data(api.put<User>("/api/users/me/responsible-play", body)),
   takeBreak: (duration: "24h" | "7d" | "30d") => data(api.post<User>("/api/users/me/break", { duration })),
   selfExclude: (duration: "6m" | "1y" | "permanent") => data(api.post<User>("/api/users/me/self-exclude", { duration, confirm: true })),
@@ -53,14 +53,20 @@ export const matchesApi = {
 export interface PlaceBetBody {
   legs: Array<{ marketId: string; selectionId: string; odds: number }>;
   stake: number;
+  side?: "BACK" | "LAY";
   idempotencyKey: string;
   acceptBetterOdds?: boolean;
 }
+
+/** marketId → selectionId → minor units the user is up (+) or down (−) if that selection wins. */
+export type Positions = Record<string, Record<string, number>>;
 
 export const betsApi = {
   place: (body: PlaceBetBody) => data(api.post<Bet>("/api/bets", body as unknown as Record<string, unknown>)),
   list: (status: "open" | "settled" | "all", cursor?: string) => api.get<Bet[]>("/api/bets", { status, cursor, limit: 20 }),
   get: (id: string) => data(api.get<Bet>(`/api/bets/${id}`)),
+  positions: (matchId: string) => data(api.get<Positions>("/api/bets/positions", { matchId })),
+  pnl: (from: string, to: string) => data(api.get<PnlMatch[]>("/api/bets/pnl", { from, to })),
   quote: (id: string) => data(api.get<CashoutQuote>(`/api/bets/${id}/cashout-quote`)),
   cashout: (id: string, quoteToken: string) => data(api.post<Bet>(`/api/bets/${id}/cashout`, { quoteToken })),
 };

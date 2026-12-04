@@ -1,5 +1,5 @@
-import { HomeView } from "@/components/match/home-view";
+import { MatchList } from "@/components/exchange/match-list";
 
 export default function HomePage() {
-  return <HomeView />;
+  return <MatchList />;
 }

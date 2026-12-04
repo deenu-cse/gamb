@@ -6,7 +6,7 @@ import type { ApiResponse } from "@/lib/api/client";
 import type { Ball, Market, MatchLive } from "@/lib/api/types";
 import { qk } from "@/lib/query-keys";
 import { liveSocket, subscribeRooms } from "@/lib/socket";
-import { useBetSlip } from "@/stores/betslip";
+import { useSlip } from "@/stores/slip";
 
 /** Merges a pushed market into the cached list (kept sorted the way the API sorts it). */
 export function mergeMarket(list: Market[] | undefined, m: Market): Market[] | undefined {
@@ -47,7 +47,7 @@ export function useLiveMatch(matchId: string): void {
     const onMarket = (m: Market) => {
       if (m.matchId !== matchId) return;
       qc.setQueryData<Market[]>(qk.markets(matchId), (list) => mergeMarket(list, m));
-      useBetSlip.getState().syncMarket(m);
+      useSlip.getState().syncMarket(m);
     };
     const onBall = (ball: Ball) => {
       qc.setQueryData<InfiniteData<ApiResponse<Ball[]>>>(qk.commentary(matchId), (data) => {
@@ -91,18 +91,18 @@ export function useLiveMatch(matchId: string): void {
   }, [matchId, qc]);
 }
 
-/** Keeps bet-slip prices live even when the user leaves the match page. */
+/** Keeps the open slip's market state live (a suspension disables Place Bet) wherever the user is. */
 export function useSlipMarketsLive(): void {
-  const marketIds = useBetSlip((s) => [...new Set(s.selections.map((x) => x.marketId))].sort().join(","));
+  const marketId = useSlip((s) => s.pick?.marketId);
   useEffect(() => {
-    if (!marketIds) return;
+    if (!marketId) return;
     const socket = liveSocket();
-    const leave = subscribeRooms(marketIds.split(",").map((id) => `market:${id}`));
-    const onMarket = (m: Market) => useBetSlip.getState().syncMarket(m);
+    const leave = subscribeRooms([`market:${marketId}`]);
+    const onMarket = (m: Market) => useSlip.getState().syncMarket(m);
     socket.on("market:update", onMarket);
     return () => {
       socket.off("market:update", onMarket);
       leave();
     };
-  }, [marketIds]);
+  }, [marketId]);
 }

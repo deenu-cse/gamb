@@ -27,6 +27,7 @@ export function useUserRealtime(signedIn: boolean): void {
     const onWallet = (w: Wallet) => qc.setQueryData(qk.wallet, w);
     const onBet = (bet: Bet) => {
       void qc.invalidateQueries({ queryKey: qk.betsAll });
+      void qc.invalidateQueries({ queryKey: qk.positionsAll });
       if (bet.status === "ACCEPTED" && bet.acceptAt) toast.success("Bet accepted", { description: bet.legs[0]?.selectionName });
       if (bet.status === "REJECTED") toast.error("Bet not accepted", { description: "Things changed while we were confirming your bet. Your tokens were returned." });
     };

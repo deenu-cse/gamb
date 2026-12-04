@@ -36,7 +36,8 @@ function LegIcon({ result }: { result: Bet["legs"][number]["result"] }) {
 }
 
 export function canCashOut(bet: Bet): boolean {
-  return bet.status === "ACCEPTED" && bet.kind === "SINGLE" && bet.legs[0]?.marketType === "MATCH_WINNER";
+  // Lays are closed by backing the same team, so only back bets get an exit offer (matches the server).
+  return bet.status === "ACCEPTED" && bet.kind === "SINGLE" && bet.side !== "LAY" && bet.legs[0]?.marketType === "MATCH_WINNER";
 }
 
 export function BetCard({ bet }: { bet: Bet }) {
@@ -46,7 +47,8 @@ export function BetCard({ bet }: { bet: Bet }) {
   return (
     <Card className="gap-2 p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-muted-foreground">
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-extrabold text-[#141414]", bet.side === "LAY" ? "bg-lay" : "bg-back")}>{bet.side === "LAY" ? "LAY" : "BACK"}</span>
           {bet.kind === "ACCA" ? `Combo of ${bet.legs.length} picks` : "Single bet"} · {formatDateTime(bet.placedAt)}
         </span>
         <Badge className={cn("border-0", status.className)}>{status.label}</Badge>
@@ -78,6 +80,12 @@ export function BetCard({ bet }: { bet: Bet }) {
             <span className="text-xs text-muted-foreground">Bet </span>
             {formatTokens(bet.stake)}
           </span>
+          {bet.side === "LAY" && (
+            <span>
+              <span className="text-xs text-muted-foreground">Risk </span>
+              {formatTokens(bet.liability)}
+            </span>
+          )}
           {bet.kind === "ACCA" && (
             <span>
               <span className="text-xs text-muted-foreground">Price </span>
