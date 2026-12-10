@@ -388,6 +388,8 @@ export interface PnlMatch {
 
 export interface PlatformStatus {
   maintenance: { enabled: boolean; message: string };
+  /** WhatsApp help number, digits with country code; "" when the team hasn't set one. */
+  supportWhatsapp: string;
   providerMode: "live" | "replay";
   unitsPerToken: number;
   serverTime: string;
@@ -397,4 +399,17 @@ export interface ApiMeta {
   requestId?: string;
   nextCursor?: string | null;
   [key: string]: unknown;
+}
+
+/** Asking the team for more free play tokens. */
+export interface TokenRequest {
+  id: string;
+  /** Minor units. */
+  amount: number;
+  note: string;
+  status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+  /** Why it was declined, or the team's note on an approval. */
+  reason: string | null;
+  createdAt: string;
+  decidedAt: string | null;
 }

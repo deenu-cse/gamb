@@ -2,7 +2,7 @@ import { api } from "./client";
 import type {
   Ball, Bet, CashoutQuote, LeaderboardRow, Market, MatchLive, MatchSummary, Notification, OversSeries,
   PlatformStatus, PlayerCompare, PlayerProfile, Scorecard, SessionInfo, SquadPlayer, TeamCompare, TeamSearchHit,
-  Transaction, User, Wallet, ResponsiblePlay, OddsFormat, Theme, PnlMatch,
+  Transaction, User, Wallet, ResponsiblePlay, OddsFormat, Theme, PnlMatch, TokenRequest,
 } from "./types";
 
 const data = async <T>(p: Promise<{ data: T }>): Promise<T> => (await p).data;
@@ -89,4 +89,10 @@ export const compareApi = {
 
 export const statusApi = {
   get: () => data(api.get<PlatformStatus>("/api/status")),
+};
+
+export const tokenRequestsApi = {
+  list: () => data(api.get<TokenRequest[]>("/api/token-requests")),
+  create: (body: { amount: number; note: string }) => data(api.post<TokenRequest>("/api/token-requests", body)),
+  cancel: (id: string) => data(api.post<TokenRequest>(`/api/token-requests/${id}/cancel`)),
 };

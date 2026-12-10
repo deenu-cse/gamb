@@ -3,6 +3,7 @@ export const qk = {
   me: ["me"] as const,
   status: ["status"] as const,
   wallet: ["wallet"] as const,
+  tokenRequests: ["token-requests"] as const,
   transactions: (type: string) => ["transactions", type] as const,
   matches: (bucket: string) => ["matches", bucket] as const,
   match: (id: string) => ["match", id] as const,

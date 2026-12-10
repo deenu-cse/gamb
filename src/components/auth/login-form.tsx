@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { WhatsAppHelp } from "@/components/support/whatsapp-help";
 import { useSignedIn } from "@/hooks/use-auth";
 import { errorMessage } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
@@ -42,6 +43,7 @@ export function LoginForm() {
           Create account
         </Link>
       </div>
+      <WhatsAppHelp />
     </div>
   );
 }

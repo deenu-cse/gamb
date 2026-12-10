@@ -15,6 +15,7 @@ import type { Wallet } from "@/lib/api/types";
 import { countdown, formatTokens } from "@/lib/format";
 import { qk } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
+import { TokenRequestCard } from "./token-request-card";
 import { TransactionsList } from "./transactions-list";
 
 function Tile({ label, value, hint, tone, className }: { label: string; value: string; hint?: string; tone?: "up" | "down"; className?: string }) {
@@ -80,6 +81,7 @@ export function WalletView() {
             <Art name="coin" size={96} className="absolute -right-2 -top-1 rotate-12 drop-shadow-2xl" />
           </section>
           <DailyBonus wallet={data} />
+          <TokenRequestCard />
           <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
             <Tile label="Tokens you have bet" value={formatTokens(data.lifetimeStaked)} />
             <Tile label="Tokens you got back" value={formatTokens(data.lifetimeWon)} />
