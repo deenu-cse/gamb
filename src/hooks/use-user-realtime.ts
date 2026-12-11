@@ -34,6 +34,10 @@ export function useUserRealtime(signedIn: boolean): void {
     const onNotification = (n: Notification) => {
       void qc.invalidateQueries({ queryKey: qk.notifications });
       if (n.type === "TOKEN_REQUEST") void qc.invalidateQueries({ queryKey: qk.tokenRequests });
+      if (n.type === "WITHDRAWAL") {
+        void qc.invalidateQueries({ queryKey: qk.withdrawals });
+        void qc.invalidateQueries({ queryKey: qk.wallet });
+      }
       if (n.type === "BET_SETTLED") {
         const payout = Number(n.data?.payout ?? 0);
         (n.title === "Bet won" ? toast.success : toast)(n.title, { description: payout > 0 ? `${formatTokens(payout)} tokens returned` : n.body });

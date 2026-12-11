@@ -2,7 +2,7 @@ import { api } from "./client";
 import type {
   Ball, Bet, CashoutQuote, LeaderboardRow, Market, MatchLive, MatchSummary, Notification, OversSeries,
   PlatformStatus, PlayerCompare, PlayerProfile, Scorecard, SessionInfo, SquadPlayer, TeamCompare, TeamSearchHit,
-  Transaction, User, Wallet, ResponsiblePlay, OddsFormat, Theme, PnlMatch, TokenRequest,
+  Transaction, User, Wallet, ResponsiblePlay, OddsFormat, Theme, PnlMatch, TokenRequest, Withdrawal,
 } from "./types";
 
 const data = async <T>(p: Promise<{ data: T }>): Promise<T> => (await p).data;
@@ -95,4 +95,11 @@ export const tokenRequestsApi = {
   list: () => data(api.get<TokenRequest[]>("/api/token-requests")),
   create: (body: { amount: number; note: string }) => data(api.post<TokenRequest>("/api/token-requests", body)),
   cancel: (id: string) => data(api.post<TokenRequest>(`/api/token-requests/${id}/cancel`)),
+};
+
+export const withdrawalsApi = {
+  list: () => data(api.get<Withdrawal[]>("/api/withdrawals")),
+  create: (body: { amount: number; payoutMethod: Withdrawal["payoutMethod"]; payoutDetails: string; note: string }) =>
+    data(api.post<Withdrawal>("/api/withdrawals", body)),
+  cancel: (id: string) => data(api.post<Withdrawal>(`/api/withdrawals/${id}/cancel`)),
 };

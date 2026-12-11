@@ -17,6 +17,7 @@ import { qk } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 import { TokenRequestCard } from "./token-request-card";
 import { TransactionsList } from "./transactions-list";
+import { WithdrawalCard } from "./withdrawal-card";
 
 function Tile({ label, value, hint, tone, className }: { label: string; value: string; hint?: string; tone?: "up" | "down"; className?: string }) {
   return (
@@ -82,6 +83,7 @@ export function WalletView() {
           </section>
           <DailyBonus wallet={data} />
           <TokenRequestCard />
+          <WithdrawalCard available={data.available} />
           <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
             <Tile label="Tokens you have bet" value={formatTokens(data.lifetimeStaked)} />
             <Tile label="Tokens you got back" value={formatTokens(data.lifetimeWon)} />

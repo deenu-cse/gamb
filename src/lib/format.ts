@@ -130,4 +130,7 @@ export const LEDGER_LABEL: Record<string, string> = {
   BET_PAYOUT: "Winnings",
   CASHOUT: "Exited bet early",
   BET_RESETTLE_REVERSAL: "Result corrected",
+  WITHDRAWAL_REQUEST: "Withdrawal requested",
+  WITHDRAWAL_REFUND: "Withdrawal returned",
+  WITHDRAWAL_PAID: "Withdrawal paid",
 };

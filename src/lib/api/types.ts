@@ -59,7 +59,7 @@ export interface Wallet {
 
 export type LedgerType =
   | "ADMIN_CREDIT" | "ADMIN_DEBIT" | "WELCOME_BONUS" | "DAILY_BONUS" | "BET_STAKE" | "BET_REFUND"
-  | "BET_STAKE_CAPTURE" | "BET_PAYOUT" | "CASHOUT" | "BET_RESETTLE_REVERSAL";
+  | "BET_STAKE_CAPTURE" | "BET_PAYOUT" | "CASHOUT" | "BET_RESETTLE_REVERSAL" | "WITHDRAWAL_REQUEST" | "WITHDRAWAL_REFUND" | "WITHDRAWAL_PAID";
 
 export interface Transaction {
   id: string;
@@ -305,7 +305,7 @@ export interface CashoutQuote {
 
 export interface Notification {
   id: string;
-  type: string;
+  type: "BET_SETTLED" | "BET_REJECTED" | "BET_RESETTLED" | "BET_VOIDED" | "CASHOUT" | "BONUS_AVAILABLE" | "ADMIN_CREDIT" | "ADMIN_DEBIT" | "TOKEN_REQUEST" | "WITHDRAWAL" | "SYSTEM";
   title: string;
   body: string;
   data: Record<string, unknown> | null;
@@ -410,6 +410,21 @@ export interface TokenRequest {
   status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
   /** Why it was declined, or the team's note on an approval. */
   reason: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+}
+
+export interface Withdrawal {
+  id: string;
+  amount: number;
+  payoutMethod: "UPI" | "BANK";
+  payoutDetails: string;
+  note: string;
+  status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+  reason: string | null;
+  payoutReference: string | null;
+  txnId: string;
+  payoutTxnId: string | null;
   createdAt: string;
   decidedAt: string | null;
 }

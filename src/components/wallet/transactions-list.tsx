@@ -16,6 +16,7 @@ const FILTERS: Array<{ value: string; label: string }> = [
   { value: "BET_STAKE,BET_REFUND,BET_STAKE_CAPTURE", label: "Bets" },
   { value: "BET_PAYOUT,CASHOUT", label: "Tokens won" },
   { value: "ADMIN_CREDIT,ADMIN_DEBIT", label: "Changes by Gamb team" },
+  { value: "WITHDRAWAL_REQUEST,WITHDRAWAL_REFUND", label: "Withdrawals" },
 ];
 
 export function TransactionsList() {

@@ -49,5 +49,5 @@ export function PageTitle({ children, hint }: { children: ReactNode; hint?: stri
 }
 
 export function PlayTokenNote({ className = "" }: { className?: string }) {
-  return <p className={`text-xs text-muted-foreground ${className}`}>Play tokens have no cash value. You can&apos;t buy, sell or withdraw them.</p>;
+  return <p className={`text-xs text-muted-foreground ${className}`}>Play tokens are free. Withdrawal requests are reviewed individually; the team confirms payout value and processes approved payments manually.</p>;
 }
