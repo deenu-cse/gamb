@@ -15,11 +15,13 @@ const request = (over: Partial<TokenRequest> = {}): TokenRequest => ({ id: "r1",
 const getStatus = vi.spyOn(statusApi, "get");
 const list = vi.spyOn(tokenRequestsApi, "list");
 const create = vi.spyOn(tokenRequestsApi, "create");
+const paymentQr = vi.spyOn(tokenRequestsApi, "paymentQr");
 const cancel = vi.spyOn(tokenRequestsApi, "cancel");
 
 beforeEach(() => {
-  for (const m of [getStatus, list, create, cancel]) m.mockReset();
+  for (const m of [getStatus, list, create, paymentQr, cancel]) m.mockReset();
   getStatus.mockResolvedValue(status("919876543210"));
+  paymentQr.mockResolvedValue({ imageDataUrl: "data:image/png;base64,payment-qr" });
 });
 
 describe("WhatsApp help", () => {
@@ -59,8 +61,10 @@ describe("token request card", () => {
     renderApp(<TokenRequestCard />, { user: testUser() });
     await user.click(await screen.findByRole("button", { name: "1,000" }));
     await user.type(screen.getByLabelText(/Message to the team/), "Ran out");
+    const screenshot = new File(["payment"], "payment.png", { type: "image/png" });
+    await user.upload(screen.getByLabelText("Payment screenshot"), screenshot);
     await user.click(screen.getByRole("button", { name: "Send request" }));
-    await waitFor(() => expect(create).toHaveBeenCalledWith({ amount: 1_000_00, note: "Ran out" }));
+    await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ amount: 1_000_00, note: "Ran out", paymentProof: expect.stringMatching(/^data:image\/png;base64,/) })));
   });
 
   it("shows a waiting request instead of the form, and can cancel it", async () => {

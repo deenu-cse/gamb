@@ -412,6 +412,7 @@ export interface TokenRequest {
   reason: string | null;
   createdAt: string;
   decidedAt: string | null;
+  hasPaymentProof?: boolean;
 }
 
 export interface Withdrawal {
