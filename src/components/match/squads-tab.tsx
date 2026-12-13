@@ -23,7 +23,8 @@ function PlayerPhoto({ player }: { player: SquadPlayer }) {
 }
 
 export function SquadsTab({ matchId, teams }: { matchId: string; teams: TeamRef[] }) {
-  const { data, isPending, error, refetch } = useQuery({ queryKey: qk.squads(matchId), queryFn: () => matchesApi.squads(matchId), staleTime: 3_600_000 });
+  // Season squads give way to the playing XIs around the toss, so don't hold on to them for long.
+  const { data, isPending, error, refetch } = useQuery({ queryKey: qk.squads(matchId), queryFn: () => matchesApi.squads(matchId), staleTime: 300_000 });
   if (isPending) return <ListSkeleton rows={2} className="h-48" />;
   if (error) return <ErrorState error={error} retry={() => void refetch()} />;
   if (data.length === 0) return <EmptyState title="Teams aren't out yet" hint="They appear here once announced." />;
@@ -35,7 +36,8 @@ export function SquadsTab({ matchId, teams }: { matchId: string; teams: TeamRef[
           <Card key={squad.teamKey} className="gap-2 p-3">
             <h3 className="flex items-center gap-2 text-base font-extrabold">
               {team && <TeamLogo team={team} size={28} />}
-              {team?.name ?? squad.teamKey}
+              <span className="min-w-0 flex-1 truncate">{team?.name ?? squad.teamKey}</span>
+              <span className="shrink-0 text-xs font-bold text-muted-foreground">{squad.lineup ? "Playing XI" : "Squad"}</span>
             </h3>
             <ul className="divide-y text-sm">
               {squad.players.map((p) => (

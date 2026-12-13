@@ -44,7 +44,7 @@ export const matchesApi = {
   scorecard: (id: string) => data(api.get<Scorecard>(`/api/matches/${id}/scorecard`)),
   commentary: (id: string, cursor?: string) => api.get<Ball[]>(`/api/matches/${id}/commentary`, { cursor, limit: 30 }),
   overs: (id: string) => data(api.get<OversSeries[]>(`/api/matches/${id}/overs`)),
-  squads: (id: string) => data(api.get<Array<{ teamKey: string; players: SquadPlayer[] }>>(`/api/matches/${id}/squads`)),
+  squads: (id: string) => data(api.get<Array<{ teamKey: string; players: SquadPlayer[]; lineup?: boolean }>>(`/api/matches/${id}/squads`)),
   featured: (limit = 8) => data(api.get<Array<{ match: MatchSummary; market: Market }>>("/api/markets/featured", { limit })),
   teams: (q: string) => data(api.get<TeamSearchHit[]>("/api/teams", { q, limit: 10 })),
   players: (q: string) => data(api.get<PlayerProfile[]>("/api/players", { q, limit: 10 })),

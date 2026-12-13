@@ -43,7 +43,11 @@ function Markets({ match }: { match: MatchLive }) {
   const bookmaker = byType("BOOKMAKER");
   const odds = byType("MATCH_WINNER");
 
-  if (active.length === 0) return <EmptyState title="No markets open" hint={data.length ? "Every market on this match has closed." : "Markets open closer to the start."} />;
+  if (active.length === 0) {
+    const over = match.status === "COMPLETED" || match.status === "ABANDONED" || match.status === "NO_RESULT";
+    const hint = over ? "This match is over, so betting has closed." : data.length ? "Every market on this match has closed." : "Markets open closer to the start.";
+    return <EmptyState title="No markets open" hint={hint} />;
+  }
   return (
     <div className="space-y-2.5">
       {!match.bettingEnabled && <p className="rounded-xl bg-muted px-3 py-2 text-sm font-semibold">Betting is paused for this match.</p>}

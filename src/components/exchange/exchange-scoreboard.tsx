@@ -79,7 +79,7 @@ export function ExchangeScoreboard({ match }: { match: MatchLive }) {
             </p>
           )}
           <p className="mt-1 truncate text-xs font-semibold text-muted-foreground" aria-live="polite">
-            {s?.runsNeeded != null && batting ? `${batting.shortName} need ${s.runsNeeded} run${s.runsNeeded === 1 ? "" : "s"} to win` : match.statusText}
+            {live && s.runsNeeded != null && batting ? `${batting.shortName} need ${s.runsNeeded} run${s.runsNeeded === 1 ? "" : "s"} to win` : match.statusText}
           </p>
         </div>
         {live && (

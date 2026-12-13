@@ -53,7 +53,9 @@ export function useLiveMatch(matchId: string): void {
       qc.setQueryData<InfiniteData<ApiResponse<Ball[]>>>(qk.commentary(matchId), (data) => {
         if (!data?.pages[0]) return data;
         const first = data.pages[0];
-        if (first.data.some((b) => b.id === ball.id)) return data;
+        // A ball we already have comes again when the feed fills in its details (e.g. the catcher): replace it.
+        const at = data.pages.findIndex((p) => p.data.some((b) => b.id === ball.id));
+        if (at >= 0) return { ...data, pages: data.pages.map((p, i) => (i === at ? { ...p, data: p.data.map((b) => (b.id === ball.id ? ball : b)) } : p)) };
         return { ...data, pages: [{ ...first, data: [ball, ...first.data] }, ...data.pages.slice(1)] };
       });
       refetchHeavy();
