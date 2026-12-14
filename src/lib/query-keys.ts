@@ -18,6 +18,8 @@ export const qk = {
   bets: (status: string) => ["bets", status] as const,
   betsAll: ["bets"] as const,
   positions: (matchId: string) => ["positions", matchId] as const,
+  /** Under "positions", so every bet change that refreshes positions refreshes session books too. */
+  runPosition: (marketId: string) => ["positions", "run", marketId] as const,
   positionsAll: ["positions"] as const,
   pnl: (from: string, to: string) => ["pnl", from, to] as const,
   notifications: ["notifications"] as const,

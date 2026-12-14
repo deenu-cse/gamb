@@ -135,7 +135,10 @@ export function PasswordSection({ user }: { user: User }) {
     },
   });
   return (
-    <Section title={user.hasPassword ? "Change password" : "Set a password"} hint={user.hasPassword ? undefined : "You sign in with Google. Add a password to log in with email too."}>
+    <Section
+      title={user.hasPassword ? "Change password" : "Set a password"}
+      hint={user.hasPassword ? undefined : user.googleLinked ? "You sign in with Google. Add a password to log in with email too." : "You sign in with WhatsApp. Add a password to log in with email too."}
+    >
       <form onSubmit={handleSubmit((v) => change.mutate(v))} className="space-y-3" noValidate>
         <FormError message={change.error ? errorMessage(change.error) : null} />
         {user.hasPassword && <Field id="currentPassword" label="Current password" type="password" autoComplete="current-password" error={errors.currentPassword} registration={register("currentPassword")} />}

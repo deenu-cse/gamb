@@ -12,6 +12,7 @@ import { errorMessage } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
 import { Field, FormError, SubmitButton } from "./form-bits";
 import { GoogleButton } from "./google-button";
+import { WhatsAppLogin } from "./whatsapp-login";
 
 export const passwordRule = z
   .string()
@@ -39,6 +40,7 @@ export function RegisterForm() {
     <div className="space-y-4">
       <h1 className="text-lg font-semibold">Create your account</h1>
       <GoogleButton onSuccess={(user) => signedIn(user, next)} />
+      <WhatsAppLogin next={next} label="Sign up with WhatsApp" />
       <form onSubmit={handleSubmit((v) => signUp.mutate(v))} className="space-y-3" noValidate>
         <FormError message={signUp.error ? errorMessage(signUp.error) : null} />
         <Field id="name" label="Name" autoComplete="name" error={errors.name} registration={register("name")} />

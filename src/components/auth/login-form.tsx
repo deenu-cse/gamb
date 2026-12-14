@@ -12,6 +12,7 @@ import { errorMessage } from "@/lib/api/client";
 import { authApi } from "@/lib/api/endpoints";
 import { Field, FormError, SubmitButton } from "./form-bits";
 import { GoogleButton } from "./google-button";
+import { WhatsAppLogin } from "./whatsapp-login";
 
 const schema = z.object({
   email: z.email("Enter a valid email"),
@@ -29,6 +30,7 @@ export function LoginForm() {
     <div className="space-y-4">
       <h1 className="text-lg font-semibold">Log in</h1>
       <GoogleButton onSuccess={(user) => signedIn(user, next)} />
+      <WhatsAppLogin next={next} />
       <form onSubmit={handleSubmit((v) => login.mutate(v))} className="space-y-3" noValidate>
         <FormError message={login.error ? errorMessage(login.error) : null} />
         <Field id="email" label="Email" type="email" autoComplete="email" error={errors.email} registration={register("email")} />

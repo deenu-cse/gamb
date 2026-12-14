@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
-import type { Market, Selection, User, Wallet } from "@/lib/api/types";
+import type { Bet, Market, Selection, User, Wallet } from "@/lib/api/types";
 import { qk } from "@/lib/query-keys";
 import { useSlip } from "@/stores/slip";
 
@@ -35,10 +35,10 @@ export function resetSlip(): void {
   useSlip.setState({ pick: null, stake: "" });
 }
 
-export function renderApp(ui: ReactElement, opts: { user?: User | null; wallet?: Wallet } = {}) {
+export function renderApp(ui: ReactElement, opts: { user?: User | null; wallet?: Wallet; openBets?: Bet[] } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 60_000 } } });
   client.setQueryData(qk.me, opts.user ?? null);
   if (opts.wallet) client.setQueryData(qk.wallet, opts.wallet);
-  client.setQueryData(qk.bets("open"), { data: [], meta: {} });
+  client.setQueryData(qk.bets("open"), { data: opts.openBets ?? [], meta: {} });
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }

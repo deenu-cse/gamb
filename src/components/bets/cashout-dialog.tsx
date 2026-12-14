@@ -14,7 +14,8 @@ import type { Bet } from "@/lib/api/types";
 import { formatTokens } from "@/lib/format";
 import { qk } from "@/lib/query-keys";
 
-function Quote({ bet, onDone }: { bet: Bet; onDone: () => void }) {
+/** A live exit offer for one open bet, refreshed while on screen, with a button to take it. */
+export function CashoutOffer({ bet, onDone }: { bet: Bet; onDone: () => void }) {
   const qc = useQueryClient();
   const fmt = useOddsFormat();
   const now = useNow(500);
@@ -82,7 +83,7 @@ export function CashoutButton({ bet }: { bet: Bet }) {
           <DialogTitle>Exit this bet now?</DialogTitle>
           <DialogDescription>Take these tokens now and the bet ends. The offer changes with the match.</DialogDescription>
         </DialogHeader>
-        {open && <Quote bet={bet} onDone={() => setOpen(false)} />}
+        {open && <CashoutOffer bet={bet} onDone={() => setOpen(false)} />}
       </DialogContent>
     </Dialog>
   );

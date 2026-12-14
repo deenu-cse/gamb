@@ -15,8 +15,11 @@ export interface SlipPick {
   /** "India", or "Yes 68" / "No 68" for a session. */
   selectionName: string;
   side: BetSide;
-  /** Session picks are back bets on Yes or No; they show a run and a rate instead of odds. */
-  fancy: { run: number; yes: boolean } | null;
+  /**
+   * Session picks are back bets on Yes or No; they show a run and a rate instead of odds, and send
+   * the x.5 line behind the run so the bet is struck exactly there (session runs move every ball).
+   */
+  fancy: { run: number; yes: boolean; lineX10: number } | null;
   /** Bookmaker prices are shown as a rate (odds − 100), like its table. */
   asRate?: boolean;
   odds: number;

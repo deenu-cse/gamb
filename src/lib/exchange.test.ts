@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { market, selection } from "@/test/utils";
-import { compactAmount, fancyRow, fancyTitle, LADDER, liabilityFor, priceText, profitFor, rateOf, startLabel, stepOdds } from "./exchange";
+import { compactAmount, fancyRow, fancyTitle, LADDER, liabilityFor, noRateOf, priceText, profitFor, rateOf, runRange, startLabel, stepOdds } from "./exchange";
 
 describe("odds ladder", () => {
   it("matches the backend ladder's ends and steps", () => {
@@ -65,9 +65,38 @@ describe("sessions", () => {
 
   it("shows a 67.5 line as run 68, Yes for 68 or more and No below it", () => {
     const row = fancyRow(line())!;
-    expect(row.run).toBe(68);
+    expect([row.noRun, row.yesRun]).toEqual([68, 68]);
+    expect([row.noLine, row.yesLine]).toEqual([675, 675]);
     expect(row.yes.id).toBe("yes");
     expect(row.no.id).toBe("no");
+  });
+
+  it("reads each side's own line: No 165 under 164.5, Yes 166 over 165.5", () => {
+    const row = fancyRow(
+      line({
+        lineX10: 1655,
+        selections: [
+          selection({ id: "no", name: "No", odds: 200, layOdds: null, lineX10: 1645 }),
+          selection({ id: "yes", name: "Yes", odds: 200, layOdds: null, lineX10: 1655 }),
+        ],
+      }),
+    )!;
+    expect([row.noRun, row.yesRun]).toEqual([165, 166]);
+    expect([row.noLine, row.yesLine]).toEqual([1645, 1655]);
+  });
+
+  it("writes rates the exchange way: even money is 100 on both sides", () => {
+    expect(rateOf(200)).toBe(100);
+    expect(noRateOf(200)).toBe(100);
+    expect(noRateOf(210)).toBe(91);
+    expect(noRateOf(190)).toBe(111);
+  });
+
+  it("labels run-position ranges", () => {
+    expect(runRange(0, 163)).toBe("Up to 163");
+    expect(runRange(164, 164)).toBe("164");
+    expect(runRange(164, 167)).toBe("164–167");
+    expect(runRange(168, null)).toBe("168+");
   });
 
   it("reads Over and Under markets the same way", () => {

@@ -30,8 +30,50 @@ export interface User {
   /** stakePresets: ten quick stakes in minor units, defaults until the user saves their own. */
   preferences: { oddsFormat: OddsFormat; acceptBetterOdds: boolean; theme: Theme; stakePresets: number[] };
   responsiblePlay: ResponsiblePlay;
+  /** Missing only from a server that predates WhatsApp. */
+  whatsapp?: UserWhatsapp;
   lastLoginAt: string | null;
   createdAt: string;
+}
+
+export interface WhatsappPrefs {
+  matchReminders: boolean;
+  matchResults: boolean;
+  securityAlerts: boolean;
+  bonusReminders: boolean;
+}
+
+export interface UserWhatsapp {
+  /** E.164, e.g. +919876543210; null when no number is linked. */
+  phone: string | null;
+  /** Alerts on. Login codes are sent either way. */
+  optIn: boolean;
+  /** They replied STOP on WhatsApp. */
+  optedOut: boolean;
+  prefs: WhatsappPrefs;
+}
+
+/** What the server says after sending a code. */
+export interface OtpSent {
+  /** Masked, e.g. "+91 98•••••210". */
+  to: string;
+  expiresInSec: number;
+  resendInSec: number;
+}
+
+export type WhatsAppVerifyResult =
+  | { needsSignup: true; signupToken: string; phone: string }
+  | { needsSignup: false; user: User; accessExpiresInSec: number };
+
+export interface WhatsAppStatus {
+  enabled: boolean;
+  loginEnabled: boolean;
+  /** sandbox: Twilio's shared test number; players send the join code first. */
+  mode: "sandbox" | "live" | null;
+  /** The number messages come from, E.164. */
+  number: string | null;
+  /** e.g. "join silver-tiger" (sandbox only). */
+  sandboxJoinCode: string | null;
 }
 
 export interface SessionInfo {
@@ -232,6 +274,8 @@ export interface Selection {
   status: "ACTIVE" | "REMOVED" | "WINNER" | "LOSER" | "VOID" | "DEAD_HEAT";
   teamKey: string | null;
   playerId: string | null;
+  /** Sessions: the x.5 line this side is offered at (No and Yes sit one run apart). Absent on older servers. */
+  lineX10?: number | null;
 }
 
 export interface Market {
@@ -279,6 +323,8 @@ export interface Bet {
     marketName: string;
     selectionName: string;
     line: string | null;
+    /** The x.5 line the leg was struck at (a session's run), or null. */
+    lineX10?: number | null;
     odds: number;
     requestedOdds: number;
     inPlay: boolean;
@@ -291,6 +337,21 @@ export interface Bet {
   rejectReason: string | null;
   voidReason: string | null;
   cashout: { amount: number; at: string } | null;
+}
+
+/** One range of final numbers on a session and what the user's open bets make or lose there. */
+export interface RunPositionRow {
+  from: number;
+  /** null: "and above". */
+  to: number | null;
+  /** Minor units. */
+  pnl: number;
+}
+
+export interface RunPosition {
+  marketId: string;
+  bets: number;
+  rows: RunPositionRow[];
 }
 
 export interface CashoutQuote {
@@ -393,6 +454,8 @@ export interface PlatformStatus {
   providerMode: "live" | "replay";
   unitsPerToken: number;
   serverTime: string;
+  /** Missing only from a server that predates WhatsApp. */
+  whatsapp?: WhatsAppStatus;
 }
 
 export interface ApiMeta {

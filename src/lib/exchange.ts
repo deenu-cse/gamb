@@ -73,23 +73,49 @@ const NO = new Set(["Under", "No"]);
 
 export interface FancyRow {
   market: Market;
-  /** Yes wins at this many runs or more; No wins below it. A line of 67.5 shows as 68. */
-  run: number;
+  /** No wins when the final number is below this run. */
+  noRun: number;
+  /** Yes wins at this run or more. Usually one above the No run: landing exactly between loses both. */
+  yesRun: number;
+  /** The x.5 lines behind the two runs, sent with a bet so it is struck at the run on screen. */
+  noLine: number;
+  yesLine: number;
   no: Selection;
   yes: Selection;
 }
+
+/** A run from an x.5 line: 164.5 → 165 (Yes at 165 wins above 164.5; No at 165 wins below it). */
+export const runOf = (lineX10: number): number => Math.ceil(lineX10 / 10);
 
 export function fancyRow(market: Market): FancyRow | null {
   if (!FANCY_TYPES.has(market.type) || market.lineX10 === null) return null;
   const yes = market.selections.find((s) => YES.has(s.name));
   const no = market.selections.find((s) => NO.has(s.name));
   if (!yes || !no) return null;
-  return { market, run: Math.ceil(market.lineX10 / 10), no, yes };
+  // Each side carries its own line; an older server only had the market's single line.
+  const yesLine = yes.lineX10 ?? market.lineX10;
+  const noLine = no.lineX10 ?? market.lineX10;
+  return { market, noRun: runOf(noLine), yesRun: runOf(yesLine), noLine, yesLine, no, yes };
 }
 
-/** A price as a session rate: 1.90 → 90, so a 100 stake wins 90. */
+/** A Yes (back) price as a session rate: 1.90 → 90, so a 100 stake wins 90. */
 export function rateOf(odds: number): number {
   return odds - 100;
+}
+
+/**
+ * A No price as exchanges write it: what you risk to win 100. Even money is 100 both ways;
+ * 1.909 → 110 ("No @110": risk 110 to win 100).
+ */
+export function noRateOf(odds: number): number {
+  return Math.round(10_000 / Math.max(1, odds - 100));
+}
+
+/** "0–163", "164", "165+" for one row of a run position. */
+export function runRange(from: number, to: number | null): string {
+  if (to === null) return `${from}+`;
+  if (from === 0) return `Up to ${to}`;
+  return from === to ? String(from) : `${from}–${to}`;
 }
 
 /** Short exchange-style titles: "6 Over Runs QAT", "Only 3 Over Runs QAT", "Fall of 2nd Wkt Runs QAT". */

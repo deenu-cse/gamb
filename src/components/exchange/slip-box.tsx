@@ -11,7 +11,7 @@ import { useNow } from "@/hooks/use-now";
 import { useWallet } from "@/hooks/use-wallet";
 import { ApiError, errorMessage } from "@/lib/api/client";
 import { betsApi } from "@/lib/api/endpoints";
-import { compactAmount, liabilityFor, priceText, profitFor, rateOf, stepOdds } from "@/lib/exchange";
+import { compactAmount, liabilityFor, noRateOf, priceText, profitFor, rateOf, stepOdds } from "@/lib/exchange";
 import { formatTokens, parseTokens, SUSPEND_LABEL } from "@/lib/format";
 import { qk } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
@@ -42,18 +42,31 @@ export function SlipBox() {
   const place = useMutation({
     mutationFn: async () => {
       if (!pick || !units) throw new Error("Enter a stake");
-      const sig = JSON.stringify([pick.marketId, pick.selectionId, pick.side, pick.odds, units]);
+      const line = pick.fancy?.lineX10;
+      const sig = JSON.stringify([pick.marketId, pick.selectionId, pick.side, pick.odds, line ?? null, units]);
       if (keyRef.current?.sig !== sig) keyRef.current = { sig, key: crypto.randomUUID() };
-      return betsApi.place({ legs: [{ marketId: pick.marketId, selectionId: pick.selectionId, odds: pick.odds }], stake: units, side: pick.side, idempotencyKey: keyRef.current.key, acceptBetterOdds: true });
+      // A session bet carries the run on screen: its lines move every ball.
+      const leg = { marketId: pick.marketId, selectionId: pick.selectionId, odds: pick.odds, ...(line === undefined ? {} : { lineX10: line }) };
+      return betsApi.place({ legs: [leg], stake: units, side: pick.side, idempotencyKey: keyRef.current.key, acceptBetterOdds: true });
     },
     onSuccess: (bet) => {
       keyRef.current = null;
-      const price = pick?.asRate ? `rate ${rateOf(bet.odds)}` : priceText(bet.odds);
+      const fancy = pick?.fancy;
       clear();
-      toast.success(bet.status === "PENDING_DELAY" ? "Bet placed, confirming…" : "Bet placed", { description: `${bet.side === "LAY" ? "Lay" : "Back"} ${bet.legs[0]?.selectionName ?? ""} at ${price}` });
+      const title = bet.status === "PENDING_DELAY" ? "Bet placed, confirming…" : "Bet placed";
+      if (fancy) {
+        toast.success(title, { description: `${fancy.yes ? "Yes" : "No"} ${fancy.run} at rate ${fancy.yes ? rateOf(bet.odds) : noRateOf(bet.odds)}` });
+        return;
+      }
+      const price = pick?.asRate ? `rate ${rateOf(bet.odds)}` : priceText(bet.odds);
+      toast.success(title, { description: `${bet.side === "LAY" ? "Lay" : "Back"} ${bet.legs[0]?.selectionName ?? ""} at ${price}` });
     },
     onError: (err) => {
       if (!(err instanceof ApiError && err.code === "NETWORK_ERROR")) keyRef.current = null;
+      if (err instanceof ApiError && err.code === "ODDS_CHANGED" && pick?.fancy) {
+        toast.error("Run changed", { description: "The session moved on. Click the new run to bet again." });
+        return;
+      }
       toast.error(err instanceof ApiError && err.code === "ODDS_CHANGED" ? "Price changed" : "Bet not placed", { description: errorMessage(err) });
     },
     onSettled: () => {
@@ -105,7 +118,7 @@ export function SlipBox() {
           <div className="rounded-md bg-background/70 px-2 py-1.5 text-center">
             <p className="text-[10px] font-bold uppercase text-muted-foreground">Run / Rate</p>
             <p className="tabular text-sm font-extrabold">
-              {pick.fancy.run} / {rateOf(pick.odds)}
+              {pick.fancy.run} / {pick.fancy.yes ? rateOf(pick.odds) : noRateOf(pick.odds)}
             </p>
           </div>
         ) : (

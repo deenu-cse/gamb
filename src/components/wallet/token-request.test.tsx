@@ -63,6 +63,8 @@ describe("token request card", () => {
     await user.type(screen.getByLabelText(/Message to the team/), "Ran out");
     const screenshot = new File(["payment"], "payment.png", { type: "image/png" });
     await user.upload(screen.getByLabelText("Payment screenshot"), screenshot);
+    // The screenshot is read asynchronously; the button only enables once it's in.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Send request" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Send request" }));
     await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ amount: 1_000_00, note: "Ran out", paymentProof: expect.stringMatching(/^data:image\/png;base64,/) })));
   });

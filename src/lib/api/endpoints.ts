@@ -3,6 +3,7 @@ import type {
   Ball, Bet, CashoutQuote, LeaderboardRow, Market, MatchLive, MatchSummary, Notification, OversSeries,
   PlatformStatus, PlayerCompare, PlayerProfile, Scorecard, SessionInfo, SquadPlayer, TeamCompare, TeamSearchHit,
   Transaction, User, Wallet, ResponsiblePlay, OddsFormat, Theme, PnlMatch, TokenRequest, Withdrawal,
+  OtpSent, WhatsAppVerifyResult, WhatsappPrefs, RunPosition,
 } from "./types";
 
 const data = async <T>(p: Promise<{ data: T }>): Promise<T> => (await p).data;
@@ -18,6 +19,9 @@ export const authApi = {
   reset: (token: string, password: string) => data(api.post<{ message: string }>("/api/auth/reset-password", { token, password })),
   verifyEmail: (token: string) => data(api.post<{ verified: boolean }>("/api/auth/verify-email", { token })),
   resendVerification: () => data(api.post<{ sent: boolean }>("/api/auth/resend-verification")),
+  whatsappStart: (phone: string) => data(api.post<OtpSent>("/api/auth/whatsapp/start", { phone })),
+  whatsappVerify: (phone: string, code: string) => data(api.post<WhatsAppVerifyResult>("/api/auth/whatsapp/verify", { phone, code })),
+  whatsappSignup: (body: { signupToken: string; name: string; email: string; acceptTerms: true }) => data(api.post<{ user: User }>("/api/auth/whatsapp/signup", body)),
 };
 
 export const usersApi = {
@@ -29,6 +33,10 @@ export const usersApi = {
   changePassword: (body: { currentPassword?: string; newPassword: string }) => data(api.post<{ changed: boolean }>("/api/users/me/password", body)),
   sessions: () => data(api.get<SessionInfo[]>("/api/users/me/sessions")),
   revokeSession: (id: string) => data(api.del<{ revoked: boolean }>(`/api/users/me/sessions/${id}`)),
+  whatsappStart: (phone: string) => data(api.post<OtpSent>("/api/users/me/whatsapp/start", { phone })),
+  whatsappVerify: (phone: string, code: string) => data(api.post<User>("/api/users/me/whatsapp/verify", { phone, code })),
+  whatsappUpdate: (body: { optIn?: boolean; prefs?: Partial<WhatsappPrefs> }) => data(api.patch<User>("/api/users/me/whatsapp", body)),
+  whatsappUnlink: () => data(api.del<User>("/api/users/me/whatsapp")),
 };
 
 export const walletApi = {
@@ -51,7 +59,8 @@ export const matchesApi = {
 };
 
 export interface PlaceBetBody {
-  legs: Array<{ marketId: string; selectionId: string; odds: number }>;
+  /** `lineX10` is required on sessions: the run the user clicked (lines move every ball). */
+  legs: Array<{ marketId: string; selectionId: string; odds: number; lineX10?: number }>;
   stake: number;
   side?: "BACK" | "LAY";
   idempotencyKey: string;
@@ -66,6 +75,7 @@ export const betsApi = {
   list: (status: "open" | "settled" | "all", cursor?: string) => api.get<Bet[]>("/api/bets", { status, cursor, limit: 20 }),
   get: (id: string) => data(api.get<Bet>(`/api/bets/${id}`)),
   positions: (matchId: string) => data(api.get<Positions>("/api/bets/positions", { matchId })),
+  runPosition: (marketId: string) => data(api.get<RunPosition>("/api/bets/run-position", { marketId })),
   pnl: (from: string, to: string) => data(api.get<PnlMatch[]>("/api/bets/pnl", { from, to })),
   quote: (id: string) => data(api.get<CashoutQuote>(`/api/bets/${id}/cashout-quote`)),
   cashout: (id: string, quoteToken: string) => data(api.post<Bet>(`/api/bets/${id}/cashout`, { quoteToken })),

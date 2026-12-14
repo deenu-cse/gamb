@@ -4,6 +4,7 @@ import type { Market, MatchLive, Selection } from "@/lib/api/types";
 import { compactAmount, liabilityFor, priceText, profitFor, type BetSide } from "@/lib/exchange";
 import { formatTokens, SUSPEND_LABEL } from "@/lib/format";
 import { useSlip } from "@/stores/slip";
+import { MarketCashout } from "./market-cashout";
 import { EmptyCell, PriceCell, SuspendedOverlay } from "./price-cell";
 
 type Variant = "bookmaker" | "odds";
@@ -60,8 +61,11 @@ export function RunnerTable({ variant, market, match, positions }: { variant: Va
   return (
     <section aria-label={TITLE[variant]} className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
       <header className="grid grid-cols-[minmax(0,1fr)_repeat(2,4.25rem)] items-center gap-1 bg-secondary px-3 py-1.5 text-xs font-extrabold sm:grid-cols-[minmax(0,1fr)_repeat(6,4.25rem)]">
-        <span className="uppercase tracking-wide">
-          {TITLE[variant]} <span className="ml-1 font-semibold normal-case text-muted-foreground">Max: {compactAmount(market.maxStake)}</span>
+        <span className="flex min-w-0 items-center gap-1.5 uppercase tracking-wide">
+          {TITLE[variant]}
+          {/* Cash out works on Match Odds back bets (the server's rule). */}
+          {variant === "odds" && <MarketCashout marketId={market.id} />}
+          <span className="font-semibold normal-case text-muted-foreground">Max: {compactAmount(market.maxStake)}</span>
         </span>
         <span className="hidden sm:block sm:col-span-2" />
         <span className="text-center">BACK</span>
