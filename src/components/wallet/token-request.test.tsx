@@ -10,7 +10,7 @@ import { amountProblem, TokenRequestCard } from "./token-request-card";
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 
 const status = (supportWhatsapp: string): PlatformStatus => ({ maintenance: { enabled: false, message: "" }, supportWhatsapp, providerMode: "replay", unitsPerToken: 100, serverTime: "2026-12-01T00:00:00Z" });
-const request = (over: Partial<TokenRequest> = {}): TokenRequest => ({ id: "r1", amount: 1_000_00, note: "", status: "PENDING", reason: null, createdAt: new Date().toISOString(), decidedAt: null, ...over });
+const request = (over: Partial<TokenRequest> = {}): TokenRequest => ({ id: "r1", amount: 1_000_00, note: "", paymentMethod: "QR", utr: null, status: "PENDING", reason: null, createdAt: new Date().toISOString(), decidedAt: null, ...over });
 
 const getStatus = vi.spyOn(statusApi, "get");
 const list = vi.spyOn(tokenRequestsApi, "list");
@@ -21,7 +21,7 @@ const cancel = vi.spyOn(tokenRequestsApi, "cancel");
 beforeEach(() => {
   for (const m of [getStatus, list, create, paymentQr, cancel]) m.mockReset();
   getStatus.mockResolvedValue(status("919876543210"));
-  paymentQr.mockResolvedValue({ imageDataUrl: "data:image/png;base64,payment-qr" });
+  paymentQr.mockResolvedValue({ imageDataUrl: "data:image/png;base64,payment-qr", upiId: "", bankDetails: "" });
 });
 
 describe("WhatsApp help", () => {

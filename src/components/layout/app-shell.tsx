@@ -26,9 +26,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </aside>
       </div>
-      <footer className="hidden border-t py-3 text-center text-xs text-muted-foreground lg:block">
-        Gamb uses play tokens only. Tokens have no cash value. You can&apos;t buy, sell or withdraw them.
-      </footer>
       <MobileSlip />
       <BottomNav />
     </div>

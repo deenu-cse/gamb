@@ -1,4 +1,4 @@
-import { BarChart3, GitCompareArrows, Home, Receipt, Trophy, UserRound, Wallet, type LucideIcon } from "lucide-react";
+import { Gamepad2, GitCompareArrows, Home, Receipt, UserRound, Wallet, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -10,14 +10,14 @@ export const DESKTOP_NAV: NavItem[] = [
   { href: "/", label: "Home", icon: Home },
   { href: "/bets", label: "My bets", icon: Receipt },
   { href: "/compare", label: "Compare", icon: GitCompareArrows },
-  { href: "/leaderboard", label: "Top players", icon: Trophy },
+  { href: "/games", label: "Games", icon: Gamepad2 },
 ];
 
 export const MOBILE_NAV: NavItem[] = [
   { href: "/", label: "Home", icon: Home },
   { href: "/bets", label: "My bets", icon: Receipt },
   { href: "/wallet", label: "Wallet", icon: Wallet },
-  { href: "/leaderboard", label: "Top players", icon: BarChart3 },
+  { href: "/games", label: "Games", icon: Gamepad2 },
   { href: "/profile", label: "Profile", icon: UserRound },
 ];
 

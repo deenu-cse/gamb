@@ -97,6 +97,7 @@ export function WithdrawalCard({ available }: { available: number }) {
   const [payoutMethod, setPayoutMethod] = useState<Withdrawal["payoutMethod"]>("UPI");
   const [payoutDetails, setPayoutDetails] = useState("");
   const [note, setNote] = useState("");
+  const [step, setStep] = useState<"amount" | "destination">("amount");
   const units = parseTokens(amount);
   const problem = amountProblem(amount, units, available);
   const query = useQuery({ queryKey: qk.withdrawals, queryFn: withdrawalsApi.list, refetchInterval: 30_000 });
@@ -106,6 +107,7 @@ export function WithdrawalCard({ available }: { available: number }) {
       setAmount("");
       setPayoutDetails("");
       setNote("");
+      setStep("amount");
       toast.success("Withdrawal request sent", { description: "The requested tokens are reserved while the team reviews it." });
     },
     onError: (error) => toast.error("Withdrawal request not sent", { description: errorMessage(error) }),
@@ -144,13 +146,17 @@ export function WithdrawalCard({ available }: { available: number }) {
             <Input id={amountId} inputMode="decimal" autoComplete="off" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="e.g. 500" aria-invalid={Boolean(problem)} />
             {problem && <p role="alert" className="text-xs font-semibold text-down">{problem}</p>}
           </div>
+          {step === "amount" ? (
+            <Button type="button" className="w-full" disabled={!units || Boolean(problem)} onClick={() => setStep("destination")}>Continue</Button>
+          ) : (
+            <>
           <div className="grid gap-1">
-            <Label htmlFor={methodId}>Payout method</Label>
-            <Select value={payoutMethod} onValueChange={(value) => setPayoutMethod(value as Withdrawal["payoutMethod"])}>
+            <Label htmlFor={methodId}>Choose payout method</Label>
+            <Select value={payoutMethod} onValueChange={(value) => { setPayoutMethod(value as Withdrawal["payoutMethod"]); setPayoutDetails(""); }}>
               <SelectTrigger id={methodId} className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="UPI">UPI</SelectItem>
-                <SelectItem value="BANK">Bank transfer</SelectItem>
+                <SelectItem value="BANK">Bank transfer · add account</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -162,10 +168,13 @@ export function WithdrawalCard({ available }: { available: number }) {
             <Label htmlFor={noteId}>Note to the team (optional)</Label>
             <Input id={noteId} maxLength={300} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Anything the team should know" />
           </div>
+          <Button type="button" variant="outline" className="w-full" onClick={() => setStep("amount")}>Back</Button>
           <Button type="submit" className="w-full" disabled={!ready}>
             {send.isPending && <Loader2 className="animate-spin" aria-hidden />}
             Request withdrawal
           </Button>
+            </>
+          )}
         </form>
       )}
       <WithdrawalHistory requests={history} />

@@ -470,6 +470,8 @@ export interface TokenRequest {
   /** Minor units. */
   amount: number;
   note: string;
+  paymentMethod: "QR" | "UPI" | "BANK";
+  utr: string | null;
   status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
   /** Why it was declined, or the team's note on an approval. */
   reason: string | null;

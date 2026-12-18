@@ -103,8 +103,8 @@ export const statusApi = {
 
 export const tokenRequestsApi = {
   list: () => data(api.get<TokenRequest[]>("/api/token-requests")),
-  paymentQr: () => data(api.get<{ imageDataUrl: string | null }>("/api/token-requests/payment-qr")),
-  create: (body: { amount: number; note: string; paymentProof: string }) => data(api.post<TokenRequest>("/api/token-requests", body)),
+  paymentQr: () => data(api.get<{ imageDataUrl: string | null; upiId: string; bankDetails: string }>("/api/token-requests/payment-qr")),
+  create: (body: { amount: number; note: string; paymentProof: string; paymentMethod: "QR" | "UPI" | "BANK"; utr: string }) => data(api.post<TokenRequest>("/api/token-requests", body)),
   cancel: (id: string) => data(api.post<TokenRequest>(`/api/token-requests/${id}/cancel`)),
 };
 

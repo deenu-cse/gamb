@@ -68,36 +68,79 @@ function History({ requests }: { requests: TokenRequest[] }) {
   );
 }
 
-function RequestForm() {
+type PaymentDetails = { imageDataUrl: string | null; upiId: string; bankDetails: string };
+
+function RequestForm({ payment }: { payment: PaymentDetails }) {
   const qc = useQueryClient();
   const amountId = useId();
   const noteId = useId();
   const proofId = useId();
+  const utrId = useId();
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"QR" | "UPI" | "BANK">("QR");
   const [paymentProof, setPaymentProof] = useState("");
   const [proofName, setProofName] = useState("");
+  const [utr, setUtr] = useState("");
+  const [utrProblem, setUtrProblem] = useState("");
+  const [readingUtr, setReadingUtr] = useState(false);
+  const methods = [
+    ...(payment.imageDataUrl ? [{ value: "QR" as const, label: "Scanner" }] : []),
+    ...(payment.upiId ? [{ value: "UPI" as const, label: "UPI" }] : []),
+    ...(payment.bankDetails ? [{ value: "BANK" as const, label: "Bank" }] : []),
+  ];
+  const selectedMethod = methods.some((method) => method.value === paymentMethod) ? paymentMethod : methods[0]?.value ?? "QR";
   const units = parseTokens(amount);
   const problem = amount === "" ? null : amountProblem(units);
   const send = useMutation({
-    mutationFn: () => tokenRequestsApi.create({ amount: units ?? 0, note: note.trim(), paymentProof }),
+    mutationFn: () => tokenRequestsApi.create({ amount: units ?? 0, note: note.trim(), paymentProof, paymentMethod: selectedMethod, utr: utr.trim() }),
     onSuccess: () => {
       setAmount("");
       setNote("");
       setPaymentProof("");
       setProofName("");
+      setUtr("");
+      setUtrProblem("");
       toast.success("Payment submitted", { description: "The team will verify your screenshot and review the token request." });
     },
-    onError: (err) => toast.error("Request not sent", { description: errorMessage(err) }),
+    onError: (err) => {
+      const message = errorMessage(err);
+      setUtrProblem(message.toLowerCase().includes("utr") || message.toLowerCase().includes("payment reference") ? message : "");
+      toast.error("Request not sent", { description: message });
+    },
     onSettled: () => void qc.invalidateQueries({ queryKey: qk.tokenRequests }),
   });
+  const readUtr = async (dataUrl: string) => {
+    setUtr("");
+    setReadingUtr(true);
+    setUtrProblem("");
+    try {
+      const { createWorker } = await import("tesseract.js");
+      const worker = await createWorker("eng");
+      try {
+        const { data } = await worker.recognize(dataUrl);
+        const text = data.text.toUpperCase();
+        const labelled = text.match(/(?:UTR|UPI\s*REF(?:ERENCE)?|RRN|TRANSACTION\s*ID|REF(?:ERENCE)?\s*(?:NO\.?|ID)?)[^A-Z0-9]{0,12}([A-Z0-9][A-Z0-9/-]{5,39})/);
+        const candidate = labelled?.[1] ?? text.match(/\b(?=[A-Z0-9/-]{8,22}\b)(?=[A-Z0-9/-]*\d)[A-Z0-9][A-Z0-9/-]+\b/)?.[0];
+        const normalized = candidate?.replace(/[^A-Z0-9/-]/g, "") ?? "";
+        if (normalized.length >= 6 && normalized.length <= 40) setUtr(normalized);
+        else setUtrProblem("We couldn't read a UTR from this screenshot. Enter it manually.");
+      } finally {
+        await worker.terminate();
+      }
+    } catch {
+      setUtrProblem("Automatic UTR reading failed. Enter it manually.");
+    } finally {
+      setReadingUtr(false);
+    }
+  };
 
   return (
     <form
       className="space-y-2.5"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!amountProblem(units) && paymentProof && !send.isPending) send.mutate();
+        if (!amountProblem(units) && paymentProof && utr.trim().length >= 6 && !send.isPending) send.mutate();
       }}
     >
       <div role="group" aria-label="Quick amounts" className="grid grid-cols-4 gap-1.5">
@@ -122,6 +165,22 @@ function RequestForm() {
           </p>
         )}
       </div>
+      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Payment method">
+        {methods.map((method) => (
+          <Button key={method.value} type="button" variant={selectedMethod === method.value ? "default" : "outline"} onClick={() => setPaymentMethod(method.value)} className="min-w-0">
+            {method.label}
+          </Button>
+        ))}
+      </div>
+      {selectedMethod === "QR" && payment.imageDataUrl && (
+        <div className="rounded-xl border bg-background/60 p-3 text-center">
+          <p className="mb-2 text-sm font-bold">Scan to pay</p>
+          <img src={payment.imageDataUrl} alt="Payment QR code" className="mx-auto max-h-64 w-auto rounded-lg object-contain" />
+        </div>
+      )}
+      {selectedMethod === "UPI" && <p className="rounded-lg border bg-background/60 p-3 text-center text-sm font-semibold">Pay to UPI ID: <span className="select-all">{payment.upiId}</span></p>}
+      {selectedMethod === "BANK" && <p className="whitespace-pre-wrap rounded-lg border bg-background/60 p-3 text-sm">{payment.bankDetails}</p>}
+      <p className="text-xs text-muted-foreground">Pay the same amount you request, then upload the payment screenshot.</p>
       <div className="grid gap-1">
         <Label htmlFor={proofId}>Payment screenshot</Label>
         <Input
@@ -142,6 +201,7 @@ function RequestForm() {
             void readImageDataUrl(file).then((image) => {
               setPaymentProof(image);
               setProofName(file.name);
+              void readUtr(image);
             }).catch((error: unknown) => toast.error(error instanceof Error ? error.message : "Couldn't read this image"));
           }}
         />
@@ -150,10 +210,17 @@ function RequestForm() {
         {paymentProof && <img src={paymentProof} alt="Payment screenshot preview" className="max-h-48 w-fit rounded-lg border object-contain" />}
       </div>
       <div className="grid gap-1">
+        <Label htmlFor={utrId}>UTR / payment reference</Label>
+        <Input id={utrId} autoComplete="off" maxLength={40} value={utr} onChange={(event) => { setUtr(event.target.value.toUpperCase()); setUtrProblem(""); }} placeholder={readingUtr ? "Reading screenshot…" : "Auto-filled from screenshot; edit if needed"} aria-invalid={Boolean(utrProblem)} />
+        <p className={cn("text-xs", utrProblem ? "font-semibold text-down" : "text-muted-foreground")} role={utrProblem ? "alert" : undefined}>
+          {utrProblem || (readingUtr ? "Reading payment reference from screenshot…" : "Check the UTR carefully. Each payment reference can only be used once.")}
+        </p>
+      </div>
+      <div className="grid gap-1">
         <Label htmlFor={noteId}>Message to the team (optional)</Label>
         <Input id={noteId} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Ran out before the final" />
       </div>
-      <Button type="submit" className="w-full" disabled={amount === "" || Boolean(problem) || !paymentProof || send.isPending}>
+      <Button type="submit" className="w-full" disabled={amount === "" || Boolean(problem) || !paymentProof || utr.trim().length < 6 || readingUtr || send.isPending}>
         {send.isPending && <Loader2 className="animate-spin" aria-hidden />}
         Send request
       </Button>
@@ -204,16 +271,8 @@ export function TokenRequestCard() {
         <div className="h-48 animate-pulse rounded-xl bg-muted" aria-busy="true" aria-label="Loading payment QR" />
       ) : qr.error ? (
         <ErrorState error={qr.error} retry={() => void qr.refetch()} />
-      ) : qr.data?.imageDataUrl ? (
-        <div className="rounded-xl border bg-background/60 p-3 text-center">
-          <p className="mb-2 text-sm font-bold">Scan to pay</p>
-          <img src={qr.data.imageDataUrl} alt="Payment QR code" className="mx-auto max-h-64 w-auto rounded-lg object-contain" />
-          <p className="mt-2 text-xs text-muted-foreground">Pay the matching amount, then upload the payment screenshot below.</p>
-        </div>
-      ) : (
-        <EmptyState title="Payment QR is not available" hint="The team hasn't added a payment QR yet. Please check back later." />
-      )}
-      {isPending ? <div className="h-24 animate-pulse rounded-xl bg-muted" aria-busy="true" aria-label="Loading requests" /> : waiting ? <Waiting request={waiting} /> : qr.data?.imageDataUrl ? <RequestForm /> : null}
+      ) : null}
+      {isPending ? <div className="h-24 animate-pulse rounded-xl bg-muted" aria-busy="true" aria-label="Loading requests" /> : waiting ? <Waiting request={waiting} /> : qr.error ? null : qr.data && (qr.data.imageDataUrl || qr.data.upiId || qr.data.bankDetails) ? <RequestForm payment={qr.data} /> : <EmptyState title="Payment details are not available" hint="The team hasn't added a QR code or payment details yet. Please check back later." />}
       <History requests={answered} />
       <WhatsAppHelp label="Questions? Chat with us on WhatsApp" />
     </Card>

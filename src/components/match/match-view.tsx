@@ -97,7 +97,6 @@ export function MatchView({ id }: { id: string }) {
           <CloudOff className="size-4" aria-hidden /> The live score is late. Live betting is paused until it catches up.
         </p>
       )}
-      <Markets match={match} />
       <Tabs defaultValue="commentary" className="pt-2">
         <TabsList className="scrollbar-none h-10! w-full justify-start overflow-x-auto rounded-xl">
           <TabsTrigger value="commentary">Ball by ball</TabsTrigger>
@@ -118,6 +117,7 @@ export function MatchView({ id }: { id: string }) {
           <StatsTab matchId={id} teams={match.teams} />
         </TabsContent>
       </Tabs>
+      <Markets match={match} />
     </div>
   );
 }

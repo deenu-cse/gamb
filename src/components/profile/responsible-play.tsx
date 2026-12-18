@@ -132,3 +132,24 @@ export function ResponsiblePlaySection({ user }: { user: User }) {
     </Section>
   );
 }
+
+/** Keeps the permanent account lock available without showing break or daily-limit controls. */
+export function SelfExclusionSection({ user }: { user: User }) {
+  const exclude = useUserMutation(usersApi.selfExclude, "Self-exclusion is on");
+  const rp = user.responsiblePlay;
+  return (
+    <Section title="Self-exclusion" hint="You can block betting for a longer period. It cannot be lifted early.">
+      {user.status === "self_excluded" ? (
+        <p className="flex items-center gap-2 rounded-md bg-amber-500/10 p-2 text-sm text-amber-300">
+          <ShieldCheck className="size-4" aria-hidden /> Self-excluded {rp.selfExcludedUntil ? `until ${formatDateTime(rp.selfExcludedUntil)}` : "permanently"}. Betting and bonuses are off.
+        </p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {(["6m", "1y", "permanent"] as const).map((duration) => (
+            <Confirm key={duration} destructive trigger={duration === "6m" ? "6 months" : duration === "1y" ? "1 year" : "Permanently"} title="Self-exclude?" body="This can't be undone before it ends. You'll still be able to log in and see your history." action="Self-exclude" onConfirm={() => exclude.mutate(duration)} />
+          ))}
+        </div>
+      )}
+    </Section>
+  );
+}

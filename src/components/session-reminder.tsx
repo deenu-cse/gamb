@@ -10,7 +10,7 @@ export function SessionReminder({ minutes }: { minutes: number }) {
     const t = setInterval(() => {
       const mins = Math.round((Date.now() - started) / 60_000);
       toast.info(`You've been playing for ${mins} minutes`, {
-        description: "Take a break if you need one. You can set limits or a cooldown in Profile → Responsible play.",
+        description: "Remember to play for fun and keep track of your time.",
         duration: 15_000,
       });
     }, minutes * 60_000);

@@ -13,7 +13,7 @@ import { CashoutButton } from "./cashout-dialog";
 
 const STATUS: Record<BetStatus, { label: string; className: string }> = {
   PENDING_DELAY: { label: "Confirming", className: "bg-amber-500 text-black" },
-  ACCEPTED: { label: "Running", className: "bg-primary text-primary-foreground" },
+  ACCEPTED: { label: "Open", className: "bg-primary text-primary-foreground" },
   REJECTED: { label: "Not accepted", className: "bg-muted text-muted-foreground" },
   WON: { label: "Won", className: "btn-game" },
   LOST: { label: "Lost", className: "bg-down text-black" },

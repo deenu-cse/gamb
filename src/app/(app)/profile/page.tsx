@@ -2,8 +2,8 @@
 
 import { ErrorState, ListSkeleton, PageTitle } from "@/components/common/states";
 import { AccountSection, PasswordSection, PreferencesSection } from "@/components/profile/account-sections";
-import { ResponsiblePlaySection } from "@/components/profile/responsible-play";
 import { SessionsSection } from "@/components/profile/sessions-section";
+import { SelfExclusionSection } from "@/components/profile/responsible-play";
 import { WhatsAppSection } from "@/components/profile/whatsapp-section";
 import { useLogout, useMe } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -31,8 +31,8 @@ export default function ProfilePage() {
       <AccountSection user={me} />
       <WhatsAppSection user={me} />
       <PreferencesSection user={me} />
-      <ResponsiblePlaySection user={me} />
       <SessionsSection />
+      <SelfExclusionSection user={me} />
       <PasswordSection user={me} />
       <Button variant="outline" className="w-full md:hidden" onClick={() => logout.mutate(false)}>
         Log out

@@ -11,10 +11,12 @@ import { useSlip } from "@/stores/slip";
 /** Everything that isn't a runner table or a session, in sportsbook style: back-only prices by category. */
 const CATEGORIES: Array<{ id: string; label: string; types: string[] | null }> = [
   { id: "all", label: "All", types: null },
-  { id: "match", label: "Match", types: ["TOSS_WINNER", "OPENING_PARTNERSHIP"] },
-  { id: "player", label: "Player", types: ["TOP_BATSMAN", "TOP_BOWLER"] },
-  { id: "wicket", label: "Wicket", types: ["DISMISSAL_METHOD"] },
-  { id: "other", label: "Other", types: ["CUSTOM"] },
+  { id: "toss", label: "Toss", types: ["TOSS_WINNER"] },
+  { id: "partnership", label: "Partnership", types: ["OPENING_PARTNERSHIP"] },
+  { id: "batsmen", label: "Top batsman", types: ["TOP_BATSMAN"] },
+  { id: "bowlers", label: "Top bowler", types: ["TOP_BOWLER"] },
+  { id: "wicket", label: "Wickets", types: ["DISMISSAL_METHOD"] },
+  { id: "special", label: "Special", types: ["CUSTOM"] },
 ];
 
 export function PremiumList({ markets, match }: { markets: Market[]; match: Pick<MatchLive, "title"> }) {

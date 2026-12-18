@@ -28,7 +28,7 @@ export function BetsView() {
       <PageTitle>My bets</PageTitle>
       <Tabs value={bucket} onValueChange={(v) => setBucket(v as Bucket)} className="mb-3">
         <TabsList>
-          <TabsTrigger value="open">Running</TabsTrigger>
+          <TabsTrigger value="open">Open</TabsTrigger>
           <TabsTrigger value="settled">Finished</TabsTrigger>
           <TabsTrigger value="all">All</TabsTrigger>
         </TabsList>
@@ -40,7 +40,7 @@ export function BetsView() {
       ) : bets.length === 0 ? (
         <EmptyState
           icon={Receipt}
-          title={bucket === "open" ? "No running bets" : "No bets here yet"}
+          title={bucket === "open" ? "No open bets" : "No bets here yet"}
           hint="Pick an answer on any match to get started."
           action={
             <Button asChild size="sm">
